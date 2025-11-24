@@ -3,16 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>玄空飞星排盘（专用口诀版）</title>
+    <title>玄空飞星排盘（罗盘定位版）</title>
     <style>
         :root {
-            --bg-color: #121212; /* 暗黑背景 */
-            --grid-bg: #1e1e1e;   /* 格子背景 */
-            --grid-border: #8b5a2b; /* 边框色 (铜色) */
-            --text-main: #e0e0e0; /* 主文本色 */
-            --text-highlight: #ff8c00; /* 高亮色 (橙色) */
-            --text-muted: #888;   /* 弱化文本 */
-            --control-bg: #252525; /* 控件区域背景 */
+            --bg-color: #121212;
+            --grid-bg: #1e1e1e;
+            --grid-border: #8b5a2b;
+            --text-main: #e0e0e0;
+            --text-highlight: #ff8c00;
+            --text-muted: #888;
+            --control-bg: #252525;
+            --compass-bg: #2a3b2a;
         }
         body { 
             font-family: "Microsoft YaHei", sans-serif; 
@@ -26,60 +27,51 @@
             align-items: center;
             min-height: 100vh;
         }
-        h1 { 
-            color: var(--grid-border); 
-            margin: 5px 0 10px 0; 
-            font-size: 20px;
+        h1 { color: var(--grid-border); margin: 5px 0 10px 0; font-size: 18px; }
+        
+        /* 罗盘控制区 */
+        .compass-section {
+            background: var(--compass-bg);
+            padding: 10px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 340px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+            border: 1px solid #4a6b4a;
         }
-        /* 控制区域紧凑布局 */
+        .compass-readout {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4caf50;
+            margin: 5px 0;
+        }
+        .compass-status {
+            font-size: 12px;
+            color: #a5d6a7;
+        }
+
+        /* 原有控制区 */
         .controls { 
             background: var(--control-bg); 
             padding: 10px; 
             border-radius: 8px; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3); 
             width: 100%;
-            max-width: 340px; /* 限制最大宽度以适配Grid */
+            max-width: 340px; 
             box-sizing: border-box;
             margin-bottom: 10px;
         }
-        .flex-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 5px;
-        }
+        .flex-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
         .flex-row > div { flex: 1; padding: 0 2px; }
         select, button { 
-            font-size: 14px; 
-            padding: 6px; 
-            width: 100%; 
-            box-sizing: border-box;
-            background: #333; color: var(--text-main); border: 1px solid #555;
+            font-size: 14px; padding: 8px; width: 100%; box-sizing: border-box;
+            background: #333; color: var(--text-main); border: 1px solid #555; border-radius: 4px;
         }
-        label { font-size: 14px; }
-        button { 
-            background-color: var(--grid-border); color: #fff; border: none; cursor: pointer; border-radius: 4px; font-weight: bold;
-            margin-top: 5px;
-            padding: 8px;
-        }
+        button.action-btn { background-color: var(--grid-border); color: #fff; border: none; font-weight: bold; }
+        button.compass-btn { background-color: #2e7d32; color: #fff; border: none; font-weight: bold; }
         
-        /* 口诀区域 */
-        .rhyme-box { 
-            font-size: 11px; color: var(--text-muted); background: #1a1a1a; 
-            padding: 8px; border-radius: 4px; margin-top: 8px; 
-            text-align: left; line-height: 1.5; 
-        }
-        .rhyme-title { color: var(--text-main); font-weight: bold; margin-bottom: 2px; display: block;}
-        .rhyme-highlight { color: var(--text-highlight); }
-
-        /* Grid Layout */
-        .grid-wrapper {
-            flex-grow: 1; /* 让盘面占据剩余空间 */
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            width: 100%;
-        }
+        /* 盘面 */
+        .grid-wrapper { flex-grow: 1; display: flex; justify-content: center; align-items: flex-start; width: 100%; }
         .grid-container {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -87,68 +79,41 @@
             gap: 2px;
             background-color: var(--grid-border);
             border: 3px solid var(--grid-border);
-            /* 适配手机宽度，保持正方形 */
-            width: 320px;
-            height: 320px; 
-            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            width: 320px; height: 320px; 
         }
-
-        .cell {
-            background-color: var(--grid-bg);
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* Number Positioning & Style */
-        /* 运盘 (底色汉字) */
-        .star-base { 
-            font-size: 80px; 
-            color: rgba(139, 90, 43, 0.2); /* 铜色透明 */
-            position: absolute; z-index: 0; 
-            font-family: "KaiTi", serif;
-        }
-        
-        /* 山星 (左上 阿拉伯数字) */
-        .star-mountain { 
-            position: absolute; top: 4px; left: 6px; 
-            font-size: 20px; font-weight: bold; color: var(--text-main);
-             font-family: Arial, sans-serif;
-        }
-        
-        /* 向星 (右上 阿拉伯数字) */
-        .star-facing { 
-            position: absolute; top: 4px; right: 6px; 
-            font-size: 20px; font-weight: bold; color: var(--text-highlight);
-            font-family: Arial, sans-serif;
-        }
-
-        /* 宫位名称 (右下) */
-        .info-text {
-            position: absolute; bottom: 4px; right: 6px;
-            font-size: 11px; color: var(--text-muted);
-        }
-        
-        /* 中宫高亮 */
+        .cell { background-color: var(--grid-bg); position: relative; display: flex; justify-content: center; align-items: center; }
+        .star-base { font-size: 80px; color: rgba(139, 90, 43, 0.2); position: absolute; z-index: 0; font-family: "KaiTi", serif; }
+        .star-mountain { position: absolute; top: 4px; left: 6px; font-size: 20px; font-weight: bold; color: var(--text-main); font-family: Arial, sans-serif; }
+        .star-facing { position: absolute; top: 4px; right: 6px; font-size: 20px; font-weight: bold; color: var(--text-highlight); font-family: Arial, sans-serif; }
+        .info-text { position: absolute; bottom: 4px; right: 6px; font-size: 11px; color: var(--text-muted); }
         .cell:nth-child(5) { background-color: #2a2520; }
+        
+        .rhyme-box { font-size: 11px; color: var(--text-muted); background: #1a1a1a; padding: 8px; border-radius: 4px; margin-top: 8px; text-align: left; line-height: 1.5; }
+        .rhyme-highlight { color: var(--text-highlight); }
 
-        /* 极小屏幕适配 */
         @media (max-width: 340px) {
             .grid-container { width: 280px; height: 280px; }
             .star-base { font-size: 60px; }
-            .star-mountain, .star-facing { font-size: 18px; }
         }
     </style>
 </head>
 <body>
 
-    <h1>玄空飞星排盘 (专用口诀版)</h1>
+    <h1>玄空排盘 (智能罗盘版)</h1>
+
+    <div class="compass-section">
+        <div class="flex-row">
+            <button class="compass-btn" onclick="requestCompass()">📡 开启/校准罗盘</button>
+        </div>
+        <div id="compassVal" class="compass-readout">---°</div>
+        <div id="compassMsg" class="compass-status">请点击上方按钮，并平持手机指向向首</div>
+    </div>
 
     <div class="controls">
         <div class="flex-row">
             <div>
-                <select id="period">
+                <label style="font-size:12px; color:#aaa;">元运</label>
+                <select id="period" onchange="calculate()">
                     <option value="1">一运</option>
                     <option value="2">二运</option>
                     <option value="3">三运</option>
@@ -157,86 +122,209 @@
                     <option value="6">六运</option>
                     <option value="7">七运</option>
                     <option value="8" selected>八运</option>
-                    <option value="9">九运</option>
+                    <option value="9">九运 (当运)</option>
                 </select>
             </div>
             <div>
-                <select id="mountains"></select>
+                <label style="font-size:12px; color:#aaa;">坐山 (自动/手动)</label>
+                <select id="mountains" onchange="manualSelect()"></select>
             </div>
         </div>
-        <div style="text-align: left; margin-bottom: 5px;">
+        <div style="text-align: left; margin: 8px 0;">
             <label style="display: flex; align-items: center; cursor: pointer;">
-                <input type="checkbox" id="useTiGua" style="width: auto; margin-right: 8px;"> 
-                使用替卦 (兼向)
+                <input type="checkbox" id="useTiGua" onchange="calculate()" style="width: auto; margin-right: 8px;"> 
+                <span id="tiGuaLabel">使用替卦 (兼向)</span>
             </label>
         </div>
-        <button onclick="calculate()">开始排盘</button>
         
         <div class="rhyme-box">
-            <span class="rhyme-title">当前内置替卦口诀：</span>
-            1. 癸子甲申用一白<br>
-            2. 坤壬乙卯未二黑<br>
-            3. <span class="rhyme-highlight">戌乾亥辰巽巳六</span> (特)<br>
-            4. <span class="rhyme-highlight">辛酉丙艮丑七赤</span> (特)<br>
-            5. 寅丁庚午九紫星<br>
-            <div style="margin-top: 6px; border-top: 1px solid #333; padding-top: 4px;">
-            <span class="rhyme-title">五黄规则：</span>
-            五运前十年寄坤(2)，后十年寄艮(8)。<br>
-            (注：因艮坤之阴阳结构相同，故排盘结果无异，惟气感有别)
-            </div>
+            <span style="color:var(--text-main); font-weight:bold;">当前排盘依据：</span><br>
+            <span id="calcBasis">手动选择</span>
         </div>
     </div>
 
     <div class="grid-wrapper">
-        <div class="grid-container" id="chart">
-            </div>
+        <div class="grid-container" id="chart"></div>
     </div>
 
 <script>
-    // --- 基础数据配置 ---
+    // --- 核心数据 ---
+    const luoShuPath = [4, 5, 6, 7, 8, 0, 1, 2, 3];
     
-    // 洛书轨迹顺序 (中->乾->兑...)
-    const luoShuPath = [4, 5, 6, 7, 8, 0, 1, 2, 3]; // 对应九宫格索引 0-8 (左上到右下)
+    // 二十四山完整定义 (名称, 宫位, 元龙, 阴阳, 中心度数)
+    // 注意：这里的 degree 是指该山 "坐" 的中心度数。
+    // 但罗盘测量的是 "向" 的度数。
+    // 向首 = 坐山 + 180度。
+    // 为了方便，我们定义：mountainsData 存的是【坐山】的数据。
+    // 计算时：获取手机罗盘度数(向) -> +180 -> 得到坐山度数 -> 查表。
     
-    // 二十四山数据结构： [名称, 宫位洛书数, 元龙(1地2天3人), 阴阳(0阴1阳)]
+    // 24山顺序（从北方坎卦开始顺时针）：壬子癸 丑艮寅 甲卯乙...
+    // 壬的中心度数是 345度 (坐)。
     const mountainsData = [
-        { name: "壬", gua: 1, dragon: 1, yang: 1 }, { name: "子", gua: 1, dragon: 2, yang: 0 }, { name: "癸", gua: 1, dragon: 3, yang: 0 },
-        { name: "丑", gua: 8, dragon: 1, yang: 0 }, { name: "艮", gua: 8, dragon: 2, yang: 1 }, { name: "寅", gua: 8, dragon: 3, yang: 1 },
-        { name: "甲", gua: 3, dragon: 1, yang: 1 }, { name: "卯", gua: 3, dragon: 2, yang: 0 }, { name: "乙", gua: 3, dragon: 3, yang: 0 },
-        { name: "辰", gua: 4, dragon: 1, yang: 0 }, { name: "巽", gua: 4, dragon: 2, yang: 1 }, { name: "巳", gua: 4, dragon: 3, yang: 1 },
-        { name: "丙", gua: 9, dragon: 1, yang: 1 }, { name: "午", gua: 9, dragon: 2, yang: 0 }, { name: "丁", gua: 9, dragon: 3, yang: 0 },
-        { name: "未", gua: 2, dragon: 1, yang: 0 }, { name: "坤", gua: 2, dragon: 2, yang: 1 }, { name: "申", gua: 2, dragon: 3, yang: 1 },
-        { name: "庚", gua: 7, dragon: 1, yang: 1 }, { name: "酉", gua: 7, dragon: 2, yang: 0 }, { name: "辛", gua: 7, dragon: 3, yang: 0 },
-        { name: "戌", gua: 6, dragon: 1, yang: 0 }, { name: "乾", gua: 6, dragon: 2, yang: 1 }, { name: "亥", gua: 6, dragon: 3, yang: 1 }
+        { name: "壬", gua: 1, dragon: 1, yang: 1, center: 345 }, 
+        { name: "子", gua: 1, dragon: 2, yang: 0, center: 0 },   // 0 or 360
+        { name: "癸", gua: 1, dragon: 3, yang: 0, center: 15 },
+        { name: "丑", gua: 8, dragon: 1, yang: 0, center: 30 }, 
+        { name: "艮", gua: 8, dragon: 2, yang: 1, center: 45 }, 
+        { name: "寅", gua: 8, dragon: 3, yang: 1, center: 60 },
+        { name: "甲", gua: 3, dragon: 1, yang: 1, center: 75 }, 
+        { name: "卯", gua: 3, dragon: 2, yang: 0, center: 90 }, 
+        { name: "乙", gua: 3, dragon: 3, yang: 0, center: 105 },
+        { name: "辰", gua: 4, dragon: 1, yang: 0, center: 120 }, 
+        { name: "巽", gua: 4, dragon: 2, yang: 1, center: 135 }, 
+        { name: "巳", gua: 4, dragon: 3, yang: 1, center: 150 },
+        { name: "丙", gua: 9, dragon: 1, yang: 1, center: 165 }, 
+        { name: "午", gua: 9, dragon: 2, yang: 0, center: 180 }, 
+        { name: "丁", gua: 9, dragon: 3, yang: 0, center: 195 },
+        { name: "未", gua: 2, dragon: 1, yang: 0, center: 210 }, 
+        { name: "坤", gua: 2, dragon: 2, yang: 1, center: 225 }, 
+        { name: "申", gua: 2, dragon: 3, yang: 1, center: 240 },
+        { name: "庚", gua: 7, dragon: 1, yang: 1, center: 255 }, 
+        { name: "酉", gua: 7, dragon: 2, yang: 0, center: 270 }, 
+        { name: "辛", gua: 7, dragon: 3, yang: 0, center: 285 },
+        { name: "戌", gua: 6, dragon: 1, yang: 0, center: 300 }, 
+        { name: "乾", gua: 6, dragon: 2, yang: 1, center: 315 }, 
+        { name: "亥", gua: 6, dragon: 3, yang: 1, center: 330 }
     ];
 
-    // 用户专用替卦映射表 (完整版)
     const tiGuaMap = {
         "癸":1, "子":1, "甲":1, "申":1,
         "坤":2, "壬":2, "乙":2, "卯":2, "未":2, 
-        "戌":6, "乾":6, "亥":6, "辰":6, "巽":6, "巳":6, // 特殊：东南西北偏木金皆6
-        "辛":7, "酉":7, "丙":7, "艮":7, "丑":7, // 特殊：金库与正金皆7
+        "戌":6, "乾":6, "亥":6, "辰":6, "巽":6, "巳":6,
+        "辛":7, "酉":7, "丙":7, "艮":7, "丑":7,
         "寅":9, "丁":9, "庚":9, "午":9
     };
     
-    // 初始化下拉菜单
+    // 初始化UI
     const sel = document.getElementById('mountains');
     mountainsData.forEach((m, i) => {
         let opt = document.createElement('option');
         opt.value = i;
-        opt.text = m.name + "山 " + getOppositeMountain(m.name) + "向";
+        opt.text = m.name + "山 " + getOppositeName(m.name) + "向";
         sel.add(opt);
     });
-    // 默认选辛山
-    sel.value = 20; 
+    sel.value = 20; // 默认辛山
 
-    function getOppositeMountain(name) {
+    function getOppositeName(name) {
         const idx = mountainsData.findIndex(m => m.name === name);
         const oppIdx = (idx + 12) % 24;
         return mountainsData[oppIdx].name;
     }
 
-    // 核心排盘逻辑
+    // --- 罗盘逻辑 ---
+    let compassActive = false;
+
+    function requestCompass() {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            // iOS 13+ 需要权限
+            DeviceOrientationEvent.requestPermission()
+                .then(response => {
+                    if (response === 'granted') {
+                        enableCompass();
+                    } else {
+                        alert('需要罗盘权限才能自动定坐向');
+                    }
+                })
+                .catch(console.error);
+        } else {
+            // Android 或 旧版 iOS
+            enableCompass();
+        }
+    }
+
+    function enableCompass() {
+        window.addEventListener('deviceorientation', handleOrientation);
+        compassActive = true;
+        document.getElementById('compassMsg').innerText = "罗盘已激活，正在监测...";
+    }
+
+    function handleOrientation(event) {
+        let heading = null;
+        
+        // iOS 使用 webkitCompassHeading
+        if (event.webkitCompassHeading) {
+            heading = event.webkitCompassHeading;
+        } 
+        // Android 使用 alpha (需要转换)
+        else if (event.alpha !== null) {
+            // alpha 是逆时针，需要转为顺时针 (360 - alpha)
+            // 且 Android alpha 0通常指北，但也受设备坐标系影响
+            // 这是一个简化处理，Android兼容性较为复杂
+            heading = 360 - event.alpha;
+        }
+
+        if (heading === null) return;
+        
+        // 修正范围 0-360
+        if (heading < 0) heading += 360;
+        if (heading >= 360) heading -= 360;
+
+        // 这里的 heading 是手机指向 (向首度数)
+        updateUIWithHeading(heading);
+    }
+
+    function updateUIWithHeading(facingDegree) {
+        // 显示向首度数
+        document.getElementById('compassVal').innerText = Math.round(facingDegree) + "°";
+        
+        // 计算坐山度数 (向 + 180)
+        let sittingDegree = (facingDegree + 180) % 360;
+        
+        // 匹配二十四山
+        let match = findMountainByDegree(sittingDegree);
+        if (match) {
+            // 更新下拉框
+            document.getElementById('mountains').value = match.index;
+            
+            // 智能判断替卦
+            // 规则：偏离中心线 > 3度
+            let diff = Math.abs(sittingDegree - match.center);
+            if (diff > 180) diff = 360 - diff; // 处理 0/360 边界
+            
+            let isTiGua = diff > 3.0; // 严格大于3度
+            
+            let checkbox = document.getElementById('useTiGua');
+            checkbox.checked = isTiGua;
+            
+            // UI 反馈
+            let statusText = `向${Math.round(facingDegree)}° | 坐${match.name} (偏${diff.toFixed(1)}°)`;
+            if (isTiGua) statusText += " [兼向替卦]";
+            else statusText += " [正向下卦]";
+            
+            document.getElementById('compassMsg').innerText = statusText;
+            document.getElementById('calcBasis').innerText = "自动定位 (" + statusText + ")";
+            
+            // 触发重算
+            calculate(); 
+        }
+    }
+
+    function findMountainByDegree(deg) {
+        // 二十四山每山15度，左右各7.5度
+        for (let i = 0; i < mountainsData.length; i++) {
+            let center = mountainsData[i].center;
+            let min = center - 7.5;
+            let max = center + 7.5;
+            
+            // 处理 0度边界 (子山: 352.5 - 7.5)
+            if (center === 0) {
+                if (deg >= 352.5 || deg < 7.5) return { index: i, name: mountainsData[i].name, center: 0 };
+            } else {
+                if (deg >= min && deg < max) return { index: i, name: mountainsData[i].name, center: center };
+            }
+        }
+        return null;
+    }
+
+    function manualSelect() {
+        if(compassActive) {
+            // 如果手动修改，暂停自动更新提示
+            document.getElementById('calcBasis').innerText = "手动选择 (罗盘仍在后台运行)";
+        }
+        calculate();
+    }
+
+    // --- 排盘计算逻辑 (与之前相同) ---
     function calculate() {
         const period = parseInt(document.getElementById('period').value);
         const mtIdx = parseInt(document.getElementById('mountains').value);
@@ -246,85 +334,62 @@
         const faceIdx = (mtIdx + 12) % 24;
         const faceObj = mountainsData[faceIdx];
 
-        // 1. 排运盘 (Base Chart) - 顺飞
         let yunGrid = flyStars(period, true); 
 
-        // 2. 找山星、向星的原始数字
-        let mtPalaceNum = mtObj.gua; 
-        let facePalaceNum = faceObj.gua;
+        const posMap = {4:0, 9:1, 2:2, 3:3, 5:4, 7:5, 8:6, 1:7, 6:8};
+        let mtStarOrigin = yunGrid[posMap[mtObj.gua]];
+        let faceStarOrigin = yunGrid[posMap[faceObj.gua]];
 
-        const posMap = {4:0, 9:1, 2:2, 3:3, 5:4, 7:5, 8:6, 1:7, 6:8}; // 洛书数 -> 数组索引
-        
-        let mtStarOrigin = yunGrid[posMap[mtPalaceNum]];
-        let faceStarOrigin = yunGrid[posMap[facePalaceNum]];
-
-        // 3. 确定入中之星 (考虑替卦)
         let mtStarCenter = mtStarOrigin;
         let faceStarCenter = faceStarOrigin;
 
         if (isTiGua) {
-            let mtTargetMountain = getMountainInGuaByDragon(mtStarOrigin, mtObj.dragon);
-            if (tiGuaMap[mtTargetMountain]) {
-                mtStarCenter = tiGuaMap[mtTargetMountain];
-            }
+            let mtTarget = getMountainInGuaByDragon(mtStarOrigin, mtObj.dragon);
+            if (tiGuaMap[mtTarget]) mtStarCenter = tiGuaMap[mtTarget];
 
-            let faceTargetMountain = getMountainInGuaByDragon(faceStarOrigin, faceObj.dragon);
-            if (tiGuaMap[faceTargetMountain]) {
-                faceStarCenter = tiGuaMap[faceTargetMountain];
-            }
+            let faceTarget = getMountainInGuaByDragon(faceStarOrigin, faceObj.dragon);
+            if (tiGuaMap[faceTarget]) faceStarCenter = tiGuaMap[faceTarget];
         }
 
-        // 4. 确定顺逆 (阴阳)
         let mtFlyForward = checkYinYang(mtStarCenter, mtObj.dragon);
         let faceFlyForward = checkYinYang(faceStarCenter, faceObj.dragon);
 
-        // 5. 飞布山向盘
         let mtGrid = flyStars(mtStarCenter, mtFlyForward);
         let faceGrid = flyStars(faceStarCenter, faceFlyForward);
 
-        // 6. 渲染
         renderChart(yunGrid, mtGrid, faceGrid);
+        
+        // 更新替卦标签状态
+        let label = document.getElementById('tiGuaLabel');
+        if (isTiGua) label.style.color = "var(--text-highlight)";
+        else label.style.color = "var(--text-main)";
     }
 
-    // 辅助：根据数字和元龙找具体的山
     function getMountainInGuaByDragon(guaNum, dragonType) {
-        if (guaNum === 5) return null; // 五黄无替
+        if (guaNum === 5) return null;
         let mountains = mountainsData.filter(m => m.gua === guaNum);
         let target = mountains.find(m => m.dragon === dragonType);
         return target ? target.name : null;
     }
 
-    // 辅助：检查阴阳决定顺逆 (含五黄规则的底层逻辑体现)
     function checkYinYang(starNum, dragonType) {
-        // 五黄特殊处理：无论是寄坤(2)还是寄艮(8)
-        // 地元龙(未/丑)皆阴->逆；天人元龙(坤申/艮寅)皆阳->顺。
-        // 故简化判断：地元龙逆，天人元龙顺。
-        if (starNum === 5) {
-            return dragonType !== 1; // 如果是1(地元龙)则false(逆)，否则true(顺)
-        }
-        
+        if (starNum === 5) return dragonType !== 1; 
         let targetMt = getMountainInGuaByDragon(starNum, dragonType);
-        if (!targetMt) return true; // 兜底顺飞
-        
+        if (!targetMt) return true;
         let m = mountainsData.find(x => x.name === targetMt);
         return m.yang === 1;
     }
 
-    // 飞星算法
     function flyStars(center, forward) {
         let grid = new Array(9).fill(0);
         let current = center;
-        // 实际填充顺序：数组下标 4 -> 8 -> 5 -> 6 -> 1 -> 7 -> 2 -> 3 -> 0
         const pathIndices = [4, 8, 5, 6, 1, 7, 2, 3, 0];
-
         for (let i = 0; i < 9; i++) {
             grid[pathIndices[i]] = current;
             if (forward) {
-                current++;
-                if (current > 9) current = 1;
+                current++; if (current > 9) current = 1;
             } else {
-                current--;
-                if (current < 1) current = 9;
+                current--; if (current < 1) current = 9;
             }
         }
         return grid;
@@ -333,50 +398,42 @@
     function renderChart(yun, mt, face) {
         const container = document.getElementById('chart');
         container.innerHTML = '';
-        const names = ["巽", "离", "坤", "震", "中", "兑", "艮", "坎", "乾"]; // 对应 0-8 索引
+        const names = ["巽", "离", "坤", "震", "中", "兑", "艮", "坎", "乾"];
 
         for (let i = 0; i < 9; i++) {
             let div = document.createElement('div');
             div.className = 'cell';
             
-            // 运星 (汉字大写)
             let sPeriod = document.createElement('div');
             sPeriod.className = 'star-base';
             sPeriod.innerText = convertToChinese(yun[i]);
             
-            // 山星 (阿拉伯数字)
             let sMt = document.createElement('div');
             sMt.className = 'star-mountain';
-            sMt.innerText = mt[i]; // 直接显示数字
+            sMt.innerText = mt[i];
             
-            // 向星 (阿拉伯数字)
             let sFace = document.createElement('div');
             sFace.className = 'star-facing';
-            sFace.innerText = face[i]; // 直接显示数字
+            sFace.innerText = face[i];
 
-            // 宫位名称
             let info = document.createElement('div');
             info.className = 'info-text';
             info.innerText = names[i];
 
-            div.appendChild(sPeriod); // 先放底图
+            div.appendChild(sPeriod);
             div.appendChild(sMt);
             div.appendChild(sFace);
             div.appendChild(info);
-
             container.appendChild(div);
         }
     }
 
-    // 数字转汉字 (仅用于运盘)
     function convertToChinese(n) {
         const map = {1:'一', 2:'二', 3:'三', 4:'四', 5:'五', 6:'六', 7:'七', 8:'八', 9:'九'};
         return map[n];
     }
 
-    // 初始运行
     calculate();
-
 </script>
 </body>
 </html>
